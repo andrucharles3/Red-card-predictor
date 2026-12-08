@@ -1,24 +1,19 @@
-# Red Card Predictor PRO – mobilversion
+# Red Card Predictor PRO LIVE – mobilversion
 
-Dette er en PWA-pakke (Progressive Web App), som kan installeres på Android og iPhone fra en HTTPS-hjemmeside.
+PWA til Android/iPhone med to tilstande:
+- Kommende kampe: historiske CSV-data fra Open Matchday.
+- Live Scanner: igangværende kampe, stilling, kampur og tilgængelige kortbegivenheder fra ESPN's offentlige scoreboard/summary-endpoints.
 
-## Vigtigt
-En PWA kan ikke installeres direkte fra en ZIP-fil eller almindelig lokal HTML-fil. Den skal først ligge på en HTTPS-adresse. Der er ikke publiceret en offentlig adresse endnu, fordi det kræver adgang til en hostingkonto eller et sted, du ejer.
+## Installation på GitHub Pages
+Upload filerne i denne mappe direkte til repository'ets rod (ikke en undermappe), og commit. GitHub Pages skal være sat til `main` / `/(root)`.
 
-## Gratis publicering med GitHub Pages
-1. Opret et repository på GitHub (gratis konto).
-2. Upload alle filerne i denne mappe til roden af repository'et.
-3. Åbn repository Settings → Pages.
-4. Vælg Deploy from a branch → main → /(root), og gem.
-5. Når GitHub viser din Pages-adresse, åbn den på telefonen.
+## Data og begrænsninger
+- Ingen Betano-login, API-nøgle eller betalt statistikabonnement kræves.
+- Live-data hentes fra ESPN's offentlige, uofficielle JSON-feed. Det er ikke et officielt garanteret API, dækningen er kun udvalgte konkurrencer, og ESPN kan ændre eller begrænse feedet.
+- Liveopdatering sker som standard hvert 45. sekund. Data kan være forsinkede eller mangle.
+- Liveprocenten er en eksperimentel heuristik for sandsynligheden for mindst ét yderligere rødt kort fra det aktuelle tidspunkt til slutfløjt. Den bruger resterende spilletid, gule kort, scoreforskel og tilgængelige frispark. Den er ikke historisk kalibreret og må ikke opfattes som en sikker bettingprognose.
+- Kommende kampe anvender Open Matchday-data. Den upstream-kilde har ujævn liga-dækning og opdateres ikke live.
+- Kildernes vilkår og attribution skal overholdes. Ingen tilknytning til ESPN, Betano eller Opta.
 
-## Installer på Android
-Åbn adressen i Chrome → menuen ⋮ → Installer app / Føj til startskærm.
-
-## Installer på iPhone
-Åbn adressen i Safari → Del → Føj til hjemmeskærm.
-
-## Funktion
-Appen scanner data fra den åbne GitHub CSV-datakilde. Internet kræves for at hente nye kampe og historiske data. Appens skal og brugerflade kan caches til offline åbning, men scanning kræver internet.
-
-Ingen Betano-login, API-nøgle eller betalt statistikabonnement er indbygget eller nødvendigt.
+## PWA
+GitHub Pages skal bruge HTTPS. Android: Chrome → ⋮ → Installer app / Føj til startskærm. iPhone: Safari → Del → Føj til hjemmeskærm.

@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Red Card Predictor PRO</title>
+<title>Red Card Predictor PRO LIVE</title>
 <style>
 :root{color-scheme:dark;--bg:#090c12;--panel:#131a25;--panel2:#0e141e;--line:#263244;--muted:#9aa8bb;--red:#ff4d61;--red2:#a91f35;--green:#61d5a5;--amber:#f3bd62;--text:#f4f6fb}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 82% -10%,#421722 0,transparent 37%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
@@ -16,11 +16,23 @@ h1{font-size:clamp(36px,7vw,68px);line-height:.98;letter-spacing:-.065em;margin:
 .details{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.detail{font-size:11px;color:var(--muted)}.detail b{display:block;color:var(--text);font-size:13px}
 .notice{color:var(--muted);font-size:11px;margin:14px 2px}.error{background:#32181f;border:1px solid #783342;color:#ffb1b8;border-radius:12px;padding:13px}.empty{padding:28px 10px;text-align:center;color:var(--muted)}.footer{margin-top:28px;color:#78869a;font-size:10px}
 @media(max-width:680px){main{padding:20px 12px}.metrics{grid-template-columns:repeat(2,1fr)}.toolbar>*{flex:1}.toolbar .btn{width:100%}.match{grid-template-columns:34px minmax(0,1fr) 74px;padding:12px 10px;gap:8px}.teams{font-size:14px}.score{font-size:22px}.details{grid-template-columns:1fr 1fr}}
-</style></head>
+</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#090c12"></head>
 <body><main>
 <div class="top"><div class="brand">RCP / INDEPENDENT MATCH INTELLIGENCE</div><div style="display:flex;gap:7px;align-items:center"><button id="install" class="tag" style="display:none;background:#171e29;color:#fff;border:1px solid #39465a;padding:8px 10px">＋ Installer app</button><div class="status" id="status">KLAR TIL SCANNING</div></div></div>
 <h1>RED CARD <span>PREDICTOR PRO</span></h1>
 <p class="lead">En uafhængig model, der scanner kommende fodboldkampe og rangerer dem efter estimeret sandsynlighed for mindst ét rødt kort. Ingen Betano-login, ingen API-nøgle og intet betalt statistikabonnement.</p>
+<div class="toolbar" style="margin-top:20px">
+<button class="btn" id="upcomingTab" type="button">KOMMENDE KAMPE</button>
+<button class="btn" id="liveTab" type="button" style="background:#293344;box-shadow:none">🔴 LIVE SCANNER</button>
+</div>
+<div id="liveControls" style="display:none">
+<div class="options">
+<label><input type="checkbox" id="autoLive" checked> Auto-opdatér hvert 45. sekund</label>
+<label><input type="checkbox" id="liveAll" checked> Vis alle understøttede ligaer</label>
+</div>
+<div class="notice">Livevisningen henter stilling, kampminut og kortbegivenheder fra ESPN's offentlige scoreboard-feed. Dækningen er begrænset til udvalgte ligaer og kan variere.</div>
+</div>
+
 <div class="toolbar">
 <button class="btn" id="scan">⚡ SCAN KOMMENDE KAMPE</button>
 <select id="period" aria-label="Periode"><option value="24">Næste 24 timer</option><option value="48">Næste 48 timer</option><option value="72" selected>Næste 72 timer</option><option value="168">Næste 7 dage</option></select>
@@ -36,13 +48,13 @@ h1{font-size:clamp(36px,7vw,68px);line-height:.98;letter-spacing:-.065em;margin:
 <div class="metric"><small>Kampe med kortdata</small><strong id="coverage">—</strong></div>
 <div class="metric"><small>Datakilder</small><strong>Gratis CSV</strong></div>
 </div>
-<section class="section"><div class="sectionhead"><b>TOP RØDKORTSKANDIDATER</b><span class="tag" id="updated">Afventer scanning</span></div><div id="results" class="matches"><div class="empty">Tryk på SCAN for at hente kommende kampe og historiske kortdata.</div></div></section>
+<section class="section"><div class="sectionhead"><b id="resultsHeading">TOP RØDKORTSKANDIDATER</b><span class="tag" id="updated">Afventer scanning</span></div><div id="results" class="matches"><div class="empty">Tryk på SCAN for at hente kommende kampe og historiske kortdata.</div></div></section>
 <section class="section">
 <div class="sectionhead"><b>MODEL & DATAGRUNDLAG</b><span class="tag">PROTOTYPE · v1.0</span></div>
 <p class="notice">Modellen bruger historiske røde/gule kort og frispark fra åbne kamp-CSV'er. Den estimerer sandsynligheden for mindst ét rødt kort via en udjævnet, ligajusteret model: ligaens basisrate + holdenes seneste kortprofil + gule kort/frispark som svage signaler. Der er endnu ingen dommerkomponent, fordi den valgte gratis datakilde ikke leverer dommerdata ensartet på tværs af ligaerne.</p>
 <p class="notice">VIGTIGT: Procentsatserne er eksperimentelle modelestimater, ikke dokumenteret kalibrerede sandsynligheder. Brug dem ikke som sikre betting-signaler. Ingen model kan garantere et rødt kort.</p>
 </section>
-<div class="footer">DATA: open-matchday (GitHub) · Opdateres af kildens udgiver dagligt · Informativ, ikke-kommerciel personlig brug · Ingen tilknytning til Betano, Opta eller ligaerne.</div>
+<div class="footer">DATA: Open Matchday (historik) + ESPN public scoreboard (live) · Live-feed er uofficielt og kan ændres uden varsel · Ingen tilknytning til Betano, Opta, ESPN eller ligaerne.</div>
 </main>
 <script>
 const BASE='https://raw.githubusercontent.com/oladeeayo/open-matchday/master';
@@ -126,6 +138,121 @@ function modelFor(match,results){
 }
 function labelDate(d){return new Intl.DateTimeFormat('da-DK',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}).format(d);}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+const ESPN_LEAGUES=[
+ ['eng.1','Premier League'],['esp.1','La Liga'],['ita.1','Serie A'],['ger.1','Bundesliga'],
+ ['fra.1','Ligue 1'],['ned.1','Eredivisie'],['por.1','Primeira Liga'],['bel.1','Belgian Pro League'],
+ ['tur.1','Süper Lig'],['sco.1','Scottish Premiership'],['usa.1','MLS'],
+ ['mex.1','Liga MX'],['bra.1','Brasileirão'],['arg.1','Liga Profesional'],
+ ['uefa.champions','Champions League'],['uefa.europa','Europa League'],['uefa.europa.conf','Conference League']
+];
+let activeMode='upcoming',liveTimer=null,liveBusy=false,lastLiveMatches=[];
+function setMode(mode){
+ activeMode=mode;
+ $('liveControls').style.display=mode==='live'?'block':'none';
+ $('scan').textContent=mode==='live'?'🔴 OPDATÉR LIVEKAMPE':'⚡ SCAN KOMMENDE KAMPE';
+ $('upcomingTab').style.background=mode==='upcoming'?'var(--red)':'#293344';
+ $('upcomingTab').style.boxShadow=mode==='upcoming'?'0 7px 25px #ff4d6128':'none';
+ $('liveTab').style.background=mode==='live'?'var(--red)':'#293344';
+ $('liveTab').style.boxShadow=mode==='live'?'0 7px 25px #ff4d6128':'none';
+ $('resultsHeading').textContent=mode==='live'?'LIVE RØDKORTSRISIKO':'TOP RØDKORTSKANDIDATER';
+ $('updated').textContent='Afventer scanning';
+ $('results').innerHTML='<div class="empty">'+(mode==='live'?'Tryk på OPDATÉR LIVEKAMPE for at finde kampe, der spilles lige nu.':'Tryk på SCAN for at hente kommende kampe.')+'</div>';
+ if(liveTimer){clearInterval(liveTimer);liveTimer=null;}
+ if(mode==='live' && $('autoLive').checked) liveTimer=setInterval(()=>{if(activeMode==='live')scanLive();},45000);
+}
+function getStatus(comp){return comp?.status?.type?.state || 'pre';}
+function liveClock(comp){return comp?.status?.displayClock || comp?.status?.type?.shortDetail || 'LIVE';}
+function liveEvents(comp){
+ const d=comp?.details || [];
+ return {
+  reds:d.filter(x=>x.redCard || /red card/i.test(x.type?.text||'')),
+  yellows:d.filter(x=>x.yellowCard || /yellow card/i.test(x.type?.text||'')),
+  events:d
+ };
+}
+function liveProbability(comp, event){
+ const elapsed=Math.max(1,Math.min(95,Number(comp?.status?.clock||0)/60 || parseInt(liveClock(comp)) || 1));
+ const remain=Math.max(0,95-elapsed);
+ const ev=liveEvents(comp);
+ const redAlready=ev.reds.length;
+ const yellows=ev.yellows.length;
+ const stats=(comp?.competitors||[]).flatMap(t=>t.statistics||[]);
+ const fouls=stats.filter(s=>s.name==='foulsCommitted').reduce((n,s)=>n+(Number(s.displayValue)||0),0);
+ const scores=(comp?.competitors||[]).map(t=>Number(t.score)||0);
+ const diff=scores.length===2?Math.abs(scores[0]-scores[1]):0;
+ // Transparent live heuristic: future-red probability from this point to full time.
+ // It is intentionally labelled experimental until it has been backtested.
+ const baseMatch=0.12;
+ const lambda=-Math.log(1-baseMatch);
+ let risk=lambda*(remain/90);
+ risk*=1+(Math.min(yellows,6)*0.20);
+ if(diff<=1)risk*=1.12;
+ if(fouls>=24)risk*=1.12;
+ if(fouls>=32)risk*=1.10;
+ if(redAlready>0)risk*=1.10;
+ const prob=Math.max(0.005,Math.min(0.40,1-Math.exp(-risk)));
+ return {prob,elapsed,remain,reds:redAlready,yellows,fouls,redAlready};
+}
+async function scanLive(){
+ if(liveBusy)return;
+ liveBusy=true;
+ const btn=$('scan');btn.disabled=true;btn.textContent='HENTER LIVEKAMPE…';
+ $('status').textContent='HENTER LIVE-FEED';
+ $('results').innerHTML='<div class="empty">Tjekker livekampe og kampbegivenheder…</div>';
+ try{
+  const date=new Date();
+  const ymd=date.getFullYear()+String(date.getMonth()+1).padStart(2,'0')+String(date.getDate()).padStart(2,'0');
+  const leagues=$('liveAll').checked?ESPN_LEAGUES:ESPN_LEAGUES.slice(0,5);
+  const responses=await Promise.all(leagues.map(async ([code,name])=>{
+   const url=`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard?dates=${ymd}`;
+   const r=await fetch(url,{cache:'no-store'});
+   if(!r.ok)throw new Error(`${name}: HTTP ${r.status}`);
+   const j=await r.json();
+   return (j.events||[]).map(ev=>{
+    const comp=ev.competitions?.[0];
+    return {ev,comp,league:name,code};
+   });
+  }));
+  const all=responses.flat();
+  let live=all.filter(x=>getStatus(x.comp)==='in' || x.comp?.status?.type?.name==='STATUS_IN_PROGRESS');
+  // Some ESPN competitions expose match events only through the event summary endpoint.
+  live=await Promise.all(live.map(async m=>{
+   if(!m.comp?.details){
+    try{
+     const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${m.code}/summary?event=${m.ev.id}`,{cache:'no-store'});
+     if(r.ok){const s=await r.json();m.comp={...m.comp,details:s.header?.competitions?.[0]?.details||s.commentary||m.comp.details,statistics:s.boxscore?.teams||m.comp.statistics};}
+    }catch{}
+   }
+   return m;
+  }));
+  const matches=live.map(m=>{
+   const comp=m.comp, competitors=comp?.competitors||[];
+   const home=competitors.find(t=>t.homeAway==='home')||competitors[0]||{};
+   const away=competitors.find(t=>t.homeAway==='away')||competitors[1]||{};
+   const risk=liveProbability(comp,m.ev);
+   return {home:home.team?.displayName||home.team?.name||'Hjemmehold',away:away.team?.displayName||away.team?.name||'Udehold',
+    league:m.league,clock:liveClock(comp),score:`${home.score??0}–${away.score??0}`, ...risk};
+  }).sort((a,b)=>b.prob-a.prob);
+  lastLiveMatches=matches;
+  $('count').textContent=matches.length;
+  $('top').textContent=matches.length?(matches[0].prob*100).toFixed(1)+'%':'—';
+  $('coverage').textContent=matches.filter(m=>m.fouls>0||m.yellows>0||m.reds>0).length+'/'+matches.length;
+  $('updated').textContent='Opdateret '+new Intl.DateTimeFormat('da-DK',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());
+  renderLive(matches);
+  $('status').textContent=`LIVE SCAN · ${leagues.length} LIGAER`;
+ }catch(e){
+  $('results').innerHTML='<div class="error">Live-data kunne ikke hentes: '+esc(e.message)+'. Prøv igen om lidt. ESPN-feedet er en uofficiel datakilde og kan være midlertidigt utilgængeligt.</div>';
+  $('status').textContent='LIVE DATAFEJL';
+ }finally{
+  btn.disabled=false;btn.textContent='🔴 OPDATÉR LIVEKAMPE';liveBusy=false;
+ }
+}
+function renderLive(matches){
+ if(!matches.length){$('results').innerHTML='<div class="empty">Ingen igangværende kampe fundet i de valgte ligaer lige nu. Prøv igen senere.</div>';return;}
+ $('results').innerHTML=matches.map((m,i)=>`<article class="match"><div class="rank">LIVE<br><span class="tag">#${i+1}</span></div><div><div class="teams">${esc(m.home)} ${esc(m.score)} ${esc(m.away)}</div><div class="meta">${esc(m.league)} · ${esc(m.clock)} · ${m.remain.toFixed(0)} min. tilbage (est.)</div><div class="bar"><i style="width:${(m.prob*100).toFixed(1)}%"></i></div><div class="details"><div class="detail">Gule kort<b>${m.yellows}</b></div><div class="detail">Røde kort allerede<b>${m.reds}</b></div><div class="detail">Frispark (hvis feed)<b>${m.fouls||'—'}</b></div></div></div><div class="score">${(m.prob*100).toFixed(1)}%<small>YT. RØDT KORT</small></div></article>`).join('');
+}
+
 async function scan(){
  const btn=$('scan');btn.disabled=true;btn.textContent='HENTER DATA OG BEREGNER…';$('status').textContent='HENTER KAMPDATA';$('results').innerHTML='<div class="empty">Henter fixturelister og historiske kortdata fra åbne CSV-kilder…</div>';
  try{
@@ -176,7 +303,11 @@ function render(matches){
  if(!shown.length){$('results').innerHTML='<div class="empty">Ingen kampe matcher visningsfilteret.</div>';return;}
  $('results').innerHTML=shown.map((m,i)=>`<article class="match"><div class="rank">#${i+1}<br><span class="tag">${m.quality}</span></div><div><div class="teams">${esc(m.home)} – ${esc(m.away)}</div><div class="meta">${esc(m.league)} · ${labelDate(m.kickoff)}</div><div class="bar"><i style="width:${(m.p*100).toFixed(1)}%"></i></div><div class="details"><div class="detail">Ligaens historik<b>${m.baseN} kampe</b></div><div class="detail">Holddata<b>${m.homeN} / ${m.awayN} kampe</b></div><div class="detail">Røde kort-historik<b>${m.homeRed} / ${m.awayRed} kampe</b></div></div></div><div class="score">${(m.p*100).toFixed(1)}%<small>MIN. ÉT RØDT</small></div></article>`).join('');
 }
-$('scan').addEventListener('click',scan);
+$('scan').addEventListener('click',()=>activeMode==='live'?scanLive():scan());
+$('upcomingTab').addEventListener('click',()=>setMode('upcoming'));
+$('liveTab').addEventListener('click',()=>setMode('live'));
+$('autoLive').addEventListener('change',()=>{if(liveTimer){clearInterval(liveTimer);liveTimer=null;}if(activeMode==='live'&&$('autoLive').checked)liveTimer=setInterval(()=>scanLive(),45000);});
+$('liveAll').addEventListener('change',()=>{if(activeMode==='live')scanLive();});
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 }
