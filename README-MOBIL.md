@@ -1,18 +1,13 @@
-# Red Card Predictor PRO – Udvidet kampsøgning
+# Red Card Predictor PRO – Search v6
 
-Upload alle filer i denne mappe direkte til roden af GitHub-repository'et og commit. GitHub Pages skal være `main` / `/(root)`.
+Upload all files directly to repository root and commit. GitHub Pages should use main / root.
 
-## Ny udvidet søgning
-- Søg efter hjemmehold eller udehold.
-- Søg efter begge hold i en bestemt kamp.
-- Kampen kan matches uanset hjemme-/udeholdsrækkefølge.
-- Udvid datovinduet til 7, 14 eller 30 dage.
-- Tryk på en kamp for detaljer: modelestimat, datakvalitet, holdenes seneste tilgængelige kampe og indbyrdes møder.
-- Live-visningen kan filtreres med samme søgefelter.
+- Landing-page search for a team or a specific fixture.
+- FIND HOLD searches upcoming fixtures for a club.
+- FIND KAMP searches for a matchup between two entered clubs.
+- Suggestions are populated from fetched fixture data as it becomes available.
+- Search expands the scan to all available leagues and the next 30 days.
+- Default ranking shows Top 10, with VIS FLERE / VIS FÆRRE controls.
+- Selecting a match opens the historical card analysis panel.
 
-## Dataforbehold
-Søgningen finder kun kampe, som de tilgængelige fixturedata indeholder i det valgte datovindue. Historik og kortdata har ujævn dækning. Manglende værdier er ikke nul. Modellen er eksperimentel og ikke kalibreret til bettingbrug. Live-feedet er uofficielt og kan være utilgængeligt eller ufuldstændigt.
-
-
-## Rettelse i v5
-League-index parseren genkender nu både tre- og firebogstavsforbundskoder (fx UEFA), og de kendte UEFA-ligamapper tilføjes også som fallback. Dette retter en fejl, hvor europæiske UEFA-kampe kunne blive udeladt fra kampsøgningen.
+Important limitations: this searches the available public fixture dataset, not every match worldwide. A manually typed team name can only be analysed if a matching fixture exists in the source. Missing fixture or card data is not evidence that no match exists. Model percentages are experimental and not calibrated for betting.

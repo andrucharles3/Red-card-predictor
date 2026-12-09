@@ -25,12 +25,25 @@ h1{font-size:clamp(36px,7vw,68px);line-height:.98;letter-spacing:-.065em;margin:
 .recent-row{display:flex;justify-content:space-between;gap:10px;padding:9px 10px;background:#0e141e;border-radius:9px;font-size:12px}
 .recent-row span:last-child{color:var(--muted);white-space:nowrap}
 
-@media(max-width:680px){main{padding:20px 12px}.metrics{grid-template-columns:repeat(2,1fr)}.toolbar>*{flex:1}.toolbar .btn{width:100%}.match{grid-template-columns:34px minmax(0,1fr) 74px;padding:12px 10px;gap:8px}.teams{font-size:14px}.score{font-size:22px}.details{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){.searchgrid{grid-template-columns:1fr!important}main{padding:20px 12px}.metrics{grid-template-columns:repeat(2,1fr)}.toolbar>*{flex:1}.toolbar .btn{width:100%}.match{grid-template-columns:34px minmax(0,1fr) 74px;padding:12px 10px;gap:8px}.teams{font-size:14px}.score{font-size:22px}.details{grid-template-columns:1fr 1fr}}
 </style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#090c12"></head>
 <body><main>
 <div class="top"><div class="brand">RCP / INDEPENDENT MATCH INTELLIGENCE</div><div style="display:flex;gap:7px;align-items:center"><button id="install" class="tag" style="display:none;background:#171e29;color:#fff;border:1px solid #39465a;padding:8px 10px">＋ Installer app</button><div class="status" id="status">KLAR TIL SCANNING</div></div></div>
 <h1>RED CARD <span>PREDICTOR PRO</span></h1>
 <p class="lead">En uafhængig model, der scanner kommende fodboldkampe og rangerer dem efter estimeret sandsynlighed for mindst ét rødt kort. Ingen Betano-login, ingen API-nøgle og intet betalt statistikabonnement.</p>
+<section class="section" id="quickSearch" style="margin-top:20px">
+  <div class="sectionhead"><b>FIND KAMP ELLER HOLD</b><span class="tag">SØG I ALLE TILGÆNGELIGE LIGAER</span></div>
+  <div class="searchgrid" style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px">
+    <div><label class="meta" for="teamSearch">Hold / hjemmehold</label><input id="teamSearch" list="teamSuggestions" type="search" placeholder="Fx Liverpool eller LASK" autocomplete="off" style="width:100%;background:#0e141e;color:#f4f6fb;border:1px solid #263244;border-radius:11px;padding:13px;font:inherit"></div>
+    <div><label class="meta" for="opponentSearch">Modstander (valgfri)</label><input id="opponentSearch" list="teamSuggestions" type="search" placeholder="Fx Arsenal eller Fenerbahçe" autocomplete="off" style="width:100%;background:#0e141e;color:#f4f6fb;border:1px solid #263244;border-radius:11px;padding:13px;font:inherit"></div>
+  </div>
+  <datalist id="teamSuggestions"></datalist>
+  <div class="toolbar" style="margin:10px 0 0">
+    <button class="btn" id="findMatch" type="button">FIND KAMP</button>
+    <button class="btn" id="findTeam" type="button" style="background:#293344;box-shadow:none">FIND HOLD</button>
+  </div>
+  <div class="notice" id="searchHint">Skriv ét hold for at finde dets kommende kampe – eller to hold for at finde den specifikke kamp. Forslag vises, når kampdata er indlæst.</div>
+</section>
 <div class="toolbar" style="margin-top:20px">
 <button class="btn" id="upcomingTab" type="button">KOMMENDE KAMPE</button>
 <button class="btn" id="liveTab" type="button" style="background:#293344;box-shadow:none">🔴 LIVE SCANNER</button>
@@ -50,21 +63,9 @@ h1{font-size:clamp(36px,7vw,68px);line-height:.98;letter-spacing:-.065em;margin:
 </div>
 <div class="options">
 <label><input type="checkbox" id="includeLow" checked> Vis også kampe med lav datadækning</label>
-<label><input type="checkbox" id="showAll" checked> Vis alle fundne kampe</label>
+
 </div>
 
-<div class="section" style="margin-top:14px">
-  <div class="sectionhead"><b>FIND EN BESTEMT KAMP</b><span class="tag">UDVIDET SØGNING</span></div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px">
-    <input id="teamSearch" type="search" placeholder="Holdnavn, fx Liverpool" style="min-width:0;background:#0e141e;color:#f4f6fb;border:1px solid #263244;border-radius:11px;padding:13px;font:inherit">
-    <input id="opponentSearch" type="search" placeholder="Modstander (valgfri)" style="min-width:0;background:#0e141e;color:#f4f6fb;border:1px solid #263244;border-radius:11px;padding:13px;font:inherit">
-  </div>
-  <div class="options" style="margin:10px 0 0">
-    <label><input type="checkbox" id="searchBothWays" checked> Kampen må gerne stå omvendt</label>
-    <label><input type="checkbox" id="searchLiveOnly"> Kun igangværende kampe (LIVE)</label>
-  </div>
-  <div class="notice">Søg på ét hold eller begge hold. Vælg 14 eller 30 dage ovenfor for at udvide søgeområdet. Tryk på en kamp for en detaljeret analyse.</div>
-</div>
 
 <div class="metrics">
 <div class="metric"><small>Kampe analyseret</small><strong id="count">—</strong></div>
@@ -322,13 +323,53 @@ async function scan(){
   const usable=matches.filter(m=>m.quality!=='Lav').length;
   $('count').textContent=matches.length;$('top').textContent=(matches[0].p*100).toFixed(1)+'%';$('coverage').textContent=usable+'/'+matches.length;
   $('updated').textContent='Scan '+new Intl.DateTimeFormat('da-DK',{hour:'2-digit',minute:'2-digit'}).format(new Date());
-  window.lastMatches=matches;render(matches);
+  window.lastMatches=matches;expandedResults=false;refreshSuggestions();render(matches);
   $('status').textContent='SCAN FÆRDIG · '+foldersNeeded.length+' LIGAER';
  }catch(e){$('results').innerHTML='<div class="error">Kunne ikke hente data: '+esc(e.message)+'. Tjek internetforbindelsen, eller prøv igen senere.</div>';$('status').textContent='DATAFEJL';}
  finally{btn.disabled=false;btn.textContent='⚡ SCAN KOMMENDE KAMPE';}
 }
 
 function normTeam(v){return String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+
+let expandedResults=false;
+function refreshSuggestions(){
+ const teams=new Set();
+ [...(window.lastMatches||[]),...(lastLiveMatches||[])].forEach(m=>{if(m.home)teams.add(m.home);if(m.away)teams.add(m.away);});
+ $('teamSuggestions').innerHTML=[...teams].sort().map(t=>`<option value="${esc(t)}"></option>`).join('');
+}
+function searchMatches(list, a, b){
+ const x=normTeam(a), y=normTeam(b);
+ return list.filter(m=>{
+  const h=normTeam(m.home), aw=normTeam(m.away);
+  if(x&&y) return (h.includes(x)&&aw.includes(y))||(h.includes(y)&&aw.includes(x));
+  if(x) return h.includes(x)||aw.includes(x);
+  return false;
+ });
+}
+async function runSpecificSearch(mode){
+ const a=$('teamSearch').value.trim(), b=$('opponentSearch').value.trim();
+ if(!a){$('searchHint').textContent='Skriv mindst ét holdnavn først.'; $('teamSearch').focus();return;}
+ if(mode==='match'&&!b){$('searchHint').textContent='Skriv begge hold for FIND KAMP – eller brug FIND HOLD.';return;}
+ $('searchHint').textContent='Søger i alle tilgængelige ligaer og kommende kampe…';
+ // Search should not be limited by the user's current shortlist filters.
+ $('period').value='720'; $('scope').value='all';
+ if(!window.lastMatches || !window.lastMatches.length || mode==='match'){
+   await scan();
+ }
+ const all=window.lastMatches||[];
+ const found=searchMatches(all,a,b);
+ expandedResults=true;
+ $('resultsHeading').textContent=mode==='match'?'SØGERESULTAT – SPECIFIK KAMP':'KOMMENDE KAMPE FOR '+a.toUpperCase();
+ $('results').innerHTML='';
+ if(found.length){
+   render(found);
+   $('searchHint').textContent=`Fandt ${found.length} kamp(e) i de tilgængelige data. Vælg en kamp for den detaljerede analyse.`;
+ }else{
+   $('results').innerHTML=`<div class="empty">Ingen kommende kamp fundet for ${esc(a)}${b?' – '+esc(b):''} i den tilgængelige datakilde inden for 30 dage. Det betyder ikke nødvendigvis, at kampen ikke findes – kildens liga- og kampprogramdækning kan være ufuldstændig.</div>`;
+   $('searchHint').textContent='Ingen match i datakilden. Prøv alternativ stavemåde eller søg på kun ét hold.';
+ }
+ $('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
 function getSearchFiltered(upcoming, live){
  const a=normTeam($('teamSearch')?.value), b=normTeam($('opponentSearch')?.value);
  const liveOnly=$('searchLiveOnly')?.checked;
@@ -384,18 +425,28 @@ $('closeDetail')?.addEventListener('click',()=>{$('matchDetail').style.display='
 
 function render(matches){
  const filtered=getSearchFiltered(matches,[]);
- let shown=$('showAll').checked?filtered:filtered.slice(0,10);
+ let shown=expandedResults?filtered:filtered.slice(0,10);
  if(!$('includeLow').checked)shown=shown.filter(m=>m.quality!=='Lav');
  if(!shown.length){$('results').innerHTML='<div class="empty">Ingen kampe matcher søgningen. Prøv et andet holdnavn, modstander eller en længere periode.</div>';return;}
  $('results').innerHTML=shown.map((m,i)=>`<article class="match" data-match-index="${matches.indexOf(m)}"><div class="rank">#${i+1}<br><span class="tag">${m.quality}</span></div><div><div class="teams">${esc(m.home)} – ${esc(m.away)}</div><div class="meta">${esc(m.league)} · ${labelDate(m.kickoff)}</div><div class="bar"><i style="width:${(m.p*100).toFixed(1)}%"></i></div><div class="details"><div class="detail">Ligaens historik<b>${m.baseN} kampe</b></div><div class="detail">Holddata<b>${m.homeN} / ${m.awayN} kampe</b></div><div class="detail">Røde kort-historik<b>${m.homeRed} / ${m.awayRed} kampe</b></div></div><div class="meta">Tryk for detaljeret analyse →</div></div><div class="score">${(m.p*100).toFixed(1)}%<small>MIN. ÉT RØDT</small></div></article>`).join('');
  $('results').querySelectorAll('[data-match-index]').forEach(el=>el.addEventListener('click',()=>openMatchDetail(matches[Number(el.dataset.matchIndex)])));
+ if(filtered.length>10&&!expandedResults){
+   $('results').insertAdjacentHTML('beforeend','<button class="btn" id="showMore" type="button" style="width:100%;margin-top:8px">VIS FLERE ('+(filtered.length-10)+')</button>');
+   $('showMore').addEventListener('click',()=>{expandedResults=true;render(matches);});
+ } else if(filtered.length>10&&expandedResults){
+   $('results').insertAdjacentHTML('beforeend','<button class="tag" id="showLess" type="button" style="margin:8px auto;display:block;cursor:pointer;background:transparent;color:var(--text)">VIS FÆRRE</button>');
+   $('showLess').addEventListener('click',()=>{expandedResults=false;render(matches);});
+ }
 }
 
 $('scan').addEventListener('click',()=>activeMode==='live'?scanLive():scan());
-['teamSearch','opponentSearch','searchBothWays','searchLiveOnly'].forEach(id=>$(id).addEventListener('input',()=>{
- if(activeMode==='upcoming'&&window.lastMatches)render(window.lastMatches);
- else if(activeMode==='live')renderLive(lastLiveMatches);
-}));
+$('findMatch').addEventListener('click',()=>runSpecificSearch('match'));
+$('findTeam').addEventListener('click',()=>runSpecificSearch('team'));
+['teamSearch','opponentSearch'].forEach(id=>$(id).addEventListener('input',refreshSuggestions));
+$('teamSearch').addEventListener('keydown',e=>{if(e.key==='Enter')runSpecificSearch($('opponentSearch').value.trim()?'match':'team');});
+$('opponentSearch').addEventListener('keydown',e=>{if(e.key==='Enter')runSpecificSearch('match');});
+
+// Search is executed explicitly with FIND KAMP / FIND HOLD.
 
 $('upcomingTab').addEventListener('click',()=>setMode('upcoming'));
 $('liveTab').addEventListener('click',()=>setMode('live'));
