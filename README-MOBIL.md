@@ -1,19 +1,14 @@
-# Red Card Predictor PRO LIVE – mobilversion
+# Red Card Predictor PRO – Udvidet kampsøgning
 
-PWA til Android/iPhone med to tilstande:
-- Kommende kampe: historiske CSV-data fra Open Matchday.
-- Live Scanner: igangværende kampe, stilling, kampur og tilgængelige kortbegivenheder fra ESPN's offentlige scoreboard/summary-endpoints.
+Upload alle filer i denne mappe direkte til roden af GitHub-repository'et og commit. GitHub Pages skal være `main` / `/(root)`.
 
-## Installation på GitHub Pages
-Upload filerne i denne mappe direkte til repository'ets rod (ikke en undermappe), og commit. GitHub Pages skal være sat til `main` / `/(root)`.
+## Ny udvidet søgning
+- Søg efter hjemmehold eller udehold.
+- Søg efter begge hold i en bestemt kamp.
+- Kampen kan matches uanset hjemme-/udeholdsrækkefølge.
+- Udvid datovinduet til 7, 14 eller 30 dage.
+- Tryk på en kamp for detaljer: modelestimat, datakvalitet, holdenes seneste tilgængelige kampe og indbyrdes møder.
+- Live-visningen kan filtreres med samme søgefelter.
 
-## Data og begrænsninger
-- Ingen Betano-login, API-nøgle eller betalt statistikabonnement kræves.
-- Live-data hentes fra ESPN's offentlige, uofficielle JSON-feed. Det er ikke et officielt garanteret API, dækningen er kun udvalgte konkurrencer, og ESPN kan ændre eller begrænse feedet.
-- Liveopdatering sker som standard hvert 45. sekund. Data kan være forsinkede eller mangle.
-- Liveprocenten er en eksperimentel heuristik for sandsynligheden for mindst ét yderligere rødt kort fra det aktuelle tidspunkt til slutfløjt. Den bruger resterende spilletid, gule kort, scoreforskel og tilgængelige frispark. Den er ikke historisk kalibreret og må ikke opfattes som en sikker bettingprognose.
-- Kommende kampe anvender Open Matchday-data. Den upstream-kilde har ujævn liga-dækning og opdateres ikke live.
-- Kildernes vilkår og attribution skal overholdes. Ingen tilknytning til ESPN, Betano eller Opta.
-
-## PWA
-GitHub Pages skal bruge HTTPS. Android: Chrome → ⋮ → Installer app / Føj til startskærm. iPhone: Safari → Del → Føj til hjemmeskærm.
+## Dataforbehold
+Søgningen finder kun kampe, som de tilgængelige fixturedata indeholder i det valgte datovindue. Historik og kortdata har ujævn dækning. Manglende værdier er ikke nul. Modellen er eksperimentel og ikke kalibreret til bettingbrug. Live-feedet er uofficielt og kan være utilgængeligt eller ufuldstændigt.

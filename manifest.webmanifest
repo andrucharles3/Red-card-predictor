@@ -1,7 +1,7 @@
 {
-  "name": "Red Card Predictor PRO LIVE",
-  "short_name": "RCP LIVE",
-  "description": "Uafhængig analyse af sandsynligheden for rødt kort i kommende fodboldkampe.",
+  "name": "Red Card Predictor PRO Search",
+  "short_name": "RCP PRO",
+  "description": "Udvidet fodboldkamp-søgning og rødkortsanalyse.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

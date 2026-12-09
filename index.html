@@ -15,6 +15,16 @@ h1{font-size:clamp(36px,7vw,68px);line-height:.98;letter-spacing:-.065em;margin:
 .matches{display:grid;gap:10px;margin-top:14px}.match{display:grid;grid-template-columns:52px minmax(0,1fr) 94px;gap:12px;align-items:center;padding:15px;background:var(--panel2);border:1px solid var(--line);border-radius:14px}.rank{color:var(--muted);font-size:12px}.teams{font-weight:850;font-size:16px}.meta{font-size:11px;color:var(--muted);margin-top:3px}.score{font-size:26px;font-weight:950;color:#ff6878;text-align:right;white-space:nowrap}.score small{display:block;font-size:9px;color:var(--muted);letter-spacing:.1em}.bar{height:5px;border-radius:8px;background:#303a49;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#a91f35,#ff6878)}
 .details{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.detail{font-size:11px;color:var(--muted)}.detail b{display:block;color:var(--text);font-size:13px}
 .notice{color:var(--muted);font-size:11px;margin:14px 2px}.error{background:#32181f;border:1px solid #783342;color:#ffb1b8;border-radius:12px;padding:13px}.empty{padding:28px 10px;text-align:center;color:var(--muted)}.footer{margin-top:28px;color:#78869a;font-size:10px}
+
+.match{cursor:pointer;transition:border-color .15s,transform .15s}.match:hover{border-color:#ff6478;transform:translateY(-1px)}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.detail-card{background:#0e141e;border:1px solid var(--line);border-radius:12px;padding:12px}
+.detail-card small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.07em}
+.detail-card strong{display:block;margin-top:4px;font-size:17px}
+.recent-list{display:grid;gap:7px;margin-top:10px}
+.recent-row{display:flex;justify-content:space-between;gap:10px;padding:9px 10px;background:#0e141e;border-radius:9px;font-size:12px}
+.recent-row span:last-child{color:var(--muted);white-space:nowrap}
+
 @media(max-width:680px){main{padding:20px 12px}.metrics{grid-template-columns:repeat(2,1fr)}.toolbar>*{flex:1}.toolbar .btn{width:100%}.match{grid-template-columns:34px minmax(0,1fr) 74px;padding:12px 10px;gap:8px}.teams{font-size:14px}.score{font-size:22px}.details{grid-template-columns:1fr 1fr}}
 </style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#090c12"></head>
 <body><main>
@@ -35,13 +45,27 @@ h1{font-size:clamp(36px,7vw,68px);line-height:.98;letter-spacing:-.065em;margin:
 
 <div class="toolbar">
 <button class="btn" id="scan">⚡ SCAN KOMMENDE KAMPE</button>
-<select id="period" aria-label="Periode"><option value="24">Næste 24 timer</option><option value="48">Næste 48 timer</option><option value="72" selected>Næste 72 timer</option><option value="168">Næste 7 dage</option></select>
+<select id="period" aria-label="Periode"><option value="24">Næste 24 timer</option><option value="48">Næste 48 timer</option><option value="72">Næste 72 timer</option><option value="168">Næste 7 dage</option><option value="336">Næste 14 dage</option><option value="720" selected>Næste 30 dage</option></select>
 <select id="scope" aria-label="Ligaudvalg"><option value="all" selected>Alle tilgængelige ligaer</option><option value="top">Udvalgte store ligaer</option></select>
 </div>
 <div class="options">
 <label><input type="checkbox" id="includeLow" checked> Vis også kampe med lav datadækning</label>
 <label><input type="checkbox" id="showAll" checked> Vis alle fundne kampe</label>
 </div>
+
+<div class="section" style="margin-top:14px">
+  <div class="sectionhead"><b>FIND EN BESTEMT KAMP</b><span class="tag">UDVIDET SØGNING</span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px">
+    <input id="teamSearch" type="search" placeholder="Holdnavn, fx Liverpool" style="min-width:0;background:#0e141e;color:#f4f6fb;border:1px solid #263244;border-radius:11px;padding:13px;font:inherit">
+    <input id="opponentSearch" type="search" placeholder="Modstander (valgfri)" style="min-width:0;background:#0e141e;color:#f4f6fb;border:1px solid #263244;border-radius:11px;padding:13px;font:inherit">
+  </div>
+  <div class="options" style="margin:10px 0 0">
+    <label><input type="checkbox" id="searchBothWays" checked> Kampen må gerne stå omvendt</label>
+    <label><input type="checkbox" id="searchLiveOnly"> Kun igangværende kampe (LIVE)</label>
+  </div>
+  <div class="notice">Søg på ét hold eller begge hold. Vælg 14 eller 30 dage ovenfor for at udvide søgeområdet. Tryk på en kamp for en detaljeret analyse.</div>
+</div>
+
 <div class="metrics">
 <div class="metric"><small>Kampe analyseret</small><strong id="count">—</strong></div>
 <div class="metric"><small>Højeste estimat</small><strong id="top">—</strong></div>
@@ -49,6 +73,11 @@ h1{font-size:clamp(36px,7vw,68px);line-height:.98;letter-spacing:-.065em;margin:
 <div class="metric"><small>Datakilder</small><strong>Gratis CSV</strong></div>
 </div>
 <section class="section"><div class="sectionhead"><b id="resultsHeading">TOP RØDKORTSKANDIDATER</b><span class="tag" id="updated">Afventer scanning</span></div><div id="results" class="matches"><div class="empty">Tryk på SCAN for at hente kommende kampe og historiske kortdata.</div></div></section>
+<section class="section" id="matchDetail" style="display:none">
+  <div class="sectionhead"><b>DETALJERET KAMPANALYSE</b><button class="tag" id="closeDetail" type="button" style="background:transparent;color:var(--text);cursor:pointer">Luk ✕</button></div>
+  <div id="detailBody"></div>
+</section>
+
 <section class="section">
 <div class="sectionhead"><b>MODEL & DATAGRUNDLAG</b><span class="tag">PROTOTYPE · v1.0</span></div>
 <p class="notice">Modellen bruger historiske røde/gule kort og frispark fra åbne kamp-CSV'er. Den estimerer sandsynligheden for mindst ét rødt kort via en udjævnet, ligajusteret model: ligaens basisrate + holdenes seneste kortprofil + gule kort/frispark som svage signaler. Der er endnu ingen dommerkomponent, fordi den valgte gratis datakilde ikke leverer dommerdata ensartet på tværs af ligaerne.</p>
@@ -249,8 +278,9 @@ async function scanLive(){
  }
 }
 function renderLive(matches){
- if(!matches.length){$('results').innerHTML='<div class="empty">Ingen igangværende kampe fundet i de valgte ligaer lige nu. Prøv igen senere.</div>';return;}
- $('results').innerHTML=matches.map((m,i)=>`<article class="match"><div class="rank">LIVE<br><span class="tag">#${i+1}</span></div><div><div class="teams">${esc(m.home)} ${esc(m.score)} ${esc(m.away)}</div><div class="meta">${esc(m.league)} · ${esc(m.clock)} · ${m.remain.toFixed(0)} min. tilbage (est.)</div><div class="bar"><i style="width:${(m.prob*100).toFixed(1)}%"></i></div><div class="details"><div class="detail">Gule kort<b>${m.yellows}</b></div><div class="detail">Røde kort allerede<b>${m.reds}</b></div><div class="detail">Frispark (hvis feed)<b>${m.fouls||'—'}</b></div></div></div><div class="score">${(m.prob*100).toFixed(1)}%<small>YT. RØDT KORT</small></div></article>`).join('');
+ const filtered=getSearchFiltered([],matches);
+ if(!filtered.length){$('results').innerHTML='<div class="empty">Ingen livekampe matcher søgningen lige nu.</div>';return;}
+ $('results').innerHTML=filtered.map((m,i)=>`<article class="match"><div class="rank">LIVE<br><span class="tag">#${i+1}</span></div><div><div class="teams">${esc(m.home)} ${esc(m.score)} ${esc(m.away)}</div><div class="meta">${esc(m.league)} · ${esc(m.clock)} · ${m.remain.toFixed(0)} min. tilbage (est.)</div><div class="bar"><i style="width:${(m.prob*100).toFixed(1)}%"></i></div><div class="details"><div class="detail">Gule kort<b>${m.yellows}</b></div><div class="detail">Røde kort allerede<b>${m.reds}</b></div><div class="detail">Frispark (hvis feed)<b>${m.fouls||'—'}</b></div></div></div><div class="score">${(m.prob*100).toFixed(1)}%<small>YT. RØDT KORT</small></div></article>`).join('');
 }
 
 async function scan(){
@@ -283,7 +313,7 @@ async function scan(){
    ]);
    return {folder,rows:[...csvParse(old),...csvParse(cur)]};
   });
-  const byFolder=new Map(histories.filter(Boolean).map(x=>[x.folder,x.rows]));
+  const byFolder=new Map(histories.filter(Boolean).map(x=>[x.folder,x.rows])); window.historyByFolder=byFolder;
   const matches=fixtures.map(f=>{
    const results=byFolder.get(f.folder)||[];
    const model=modelFor(f,results);
@@ -297,13 +327,76 @@ async function scan(){
  }catch(e){$('results').innerHTML='<div class="error">Kunne ikke hente data: '+esc(e.message)+'. Tjek internetforbindelsen, eller prøv igen senere.</div>';$('status').textContent='DATAFEJL';}
  finally{btn.disabled=false;btn.textContent='⚡ SCAN KOMMENDE KAMPE';}
 }
-function render(matches){
- let shown=$('showAll').checked?matches:matches.slice(0,10);
- if(!$('includeLow').checked)shown=shown.filter(m=>m.quality!=='Lav');
- if(!shown.length){$('results').innerHTML='<div class="empty">Ingen kampe matcher visningsfilteret.</div>';return;}
- $('results').innerHTML=shown.map((m,i)=>`<article class="match"><div class="rank">#${i+1}<br><span class="tag">${m.quality}</span></div><div><div class="teams">${esc(m.home)} – ${esc(m.away)}</div><div class="meta">${esc(m.league)} · ${labelDate(m.kickoff)}</div><div class="bar"><i style="width:${(m.p*100).toFixed(1)}%"></i></div><div class="details"><div class="detail">Ligaens historik<b>${m.baseN} kampe</b></div><div class="detail">Holddata<b>${m.homeN} / ${m.awayN} kampe</b></div><div class="detail">Røde kort-historik<b>${m.homeRed} / ${m.awayRed} kampe</b></div></div></div><div class="score">${(m.p*100).toFixed(1)}%<small>MIN. ÉT RØDT</small></div></article>`).join('');
+
+function normTeam(v){return String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+function getSearchFiltered(upcoming, live){
+ const a=normTeam($('teamSearch')?.value), b=normTeam($('opponentSearch')?.value);
+ const liveOnly=$('searchLiveOnly')?.checked;
+ let source=liveOnly?live:upcoming;
+ return source.filter(m=>{
+   const h=normTeam(m.home), aw=normTeam(m.away);
+   if(a && b){
+     return $('searchBothWays').checked ? ((h.includes(a)&&aw.includes(b))||(h.includes(b)&&aw.includes(a))) : (h.includes(a)&&aw.includes(b));
+   }
+   if(a) return h.includes(a)||aw.includes(a);
+   return true;
+ });
 }
+function recentTeamRows(team, rows, limit=10){
+ return completedRows(rows).filter(r=>r.home===team||r.away===team)
+  .sort((a,b)=>(parseDate(b.date,b.time)||0)-(parseDate(a.date,a.time)||0)).slice(0,limit);
+}
+function h2hRows(home,away,rows,limit=10){
+ return completedRows(rows).filter(r=>(r.home===home&&r.away===away)||(r.home===away&&r.away===home))
+  .sort((a,b)=>(parseDate(b.date,b.time)||0)-(parseDate(a.date,a.time)||0)).slice(0,limit);
+}
+function rowSummary(r, team){
+ const isHome=r.home===team;
+ const ours=isHome?(r.home_goals??r.home_score):(r.away_goals??r.away_score);
+ const theirs=isHome?(r.away_goals??r.away_score):(r.home_goals??r.home_score);
+ const reds=(stat(r,isHome?'home_red':'away_red')||0)+(stat(r,isHome?'away_red':'home_red')||0);
+ const yellows=(stat(r,'home_yellow')||0)+(stat(r,'away_yellow')||0);
+ return {opponent:isHome?r.away:r.home,score:(ours??'?')+'–'+(theirs??'?'),reds,yellows,date:r.date};
+}
+function openMatchDetail(m){
+ const rows=window.historyByFolder?.get(m.folder)||[];
+ const hRows=recentTeamRows(m.home,rows), aRows=recentTeamRows(m.away,rows), hh=h2hRows(m.home,m.away,rows);
+ const teamCard=(name,list)=>`<div class="detail-card"><small>${esc(name)} · seneste kampe</small><strong>${list.length} kampe</strong><div class="meta">Røde kort i ${list.filter(r=>(stat(r,name===r.home?'home_red':'away_red')||0)>0).length} af kampene</div><div class="meta">Gule kort i snit: ${list.length?(list.reduce((s,r)=>s+(stat(r,name===r.home?'home_yellow':'away_yellow')||0),0)/list.length).toFixed(1):'—'}</div></div>`;
+ const recent=(name,list)=>list.length?list.map(r=>{const x=rowSummary(r,name);return `<div class="recent-row"><span>${esc(x.date||'Dato ukendt')} · vs ${esc(x.opponent)}</span><span>${esc(x.score)} · 🟨 ${x.yellows} · 🟥 ${x.reds}</span></div>`}).join(''):'<div class="notice">Ingen historiske kampe fundet i datakilden.</div>';
+ const h2h=hh.length?hh.map(r=>{const x=rowSummary(r,m.home);return `<div class="recent-row"><span>${esc(x.date||'Dato ukendt')} · ${esc(r.home)} – ${esc(r.away)}</span><span>${esc(x.score)} · 🟥 ${x.reds}</span></div>`}).join(''):'<div class="notice">Ingen indbyrdes kampe fundet i den tilgængelige historik.</div>';
+ $('detailBody').innerHTML=`
+ <h2 style="margin:14px 0 3px">${esc(m.home)} – ${esc(m.away)}</h2>
+ <div class="meta">${esc(m.league)} · ${labelDate(m.kickoff)}</div>
+ <div class="detail-grid">
+ <div class="detail-card"><small>Modelestimat</small><strong style="color:var(--red)">${(m.p*100).toFixed(1)}%</strong></div>
+ <div class="detail-card"><small>Datakvalitet</small><strong>${esc(m.quality)}</strong></div>
+ <div class="detail-card"><small>Ligahistorik</small><strong>${m.baseN} kampe</strong></div>
+ </div>
+ <div class="detail-grid">${teamCard(m.home,hRows)}${teamCard(m.away,aRows)}<div class="detail-card"><small>Indbyrdes opgør</small><strong>${hh.length} fundet</strong><div class="meta">I tilgængelige CSV-sæsoner</div></div></div>
+ <h3 style="margin:18px 0 6px">Seneste kampe – ${esc(m.home)}</h3><div class="recent-list">${recent(m.home,hRows)}</div>
+ <h3 style="margin:18px 0 6px">Seneste kampe – ${esc(m.away)}</h3><div class="recent-list">${recent(m.away,aRows)}</div>
+ <h3 style="margin:18px 0 6px">Indbyrdes kampe</h3><div class="recent-list">${h2h}</div>
+ <p class="notice">Historikken afhænger af datadækningen i den valgte liga. Manglende korttal er ikke det samme som nul kort. Modelestimatet er eksperimentelt og ikke kalibreret.</p>`;
+ $('matchDetail').style.display='block';
+ $('matchDetail').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('closeDetail')?.addEventListener('click',()=>{$('matchDetail').style.display='none';});
+
+function render(matches){
+ const filtered=getSearchFiltered(matches,[]);
+ let shown=$('showAll').checked?filtered:filtered.slice(0,10);
+ if(!$('includeLow').checked)shown=shown.filter(m=>m.quality!=='Lav');
+ if(!shown.length){$('results').innerHTML='<div class="empty">Ingen kampe matcher søgningen. Prøv et andet holdnavn, modstander eller en længere periode.</div>';return;}
+ $('results').innerHTML=shown.map((m,i)=>`<article class="match" data-match-index="${matches.indexOf(m)}"><div class="rank">#${i+1}<br><span class="tag">${m.quality}</span></div><div><div class="teams">${esc(m.home)} – ${esc(m.away)}</div><div class="meta">${esc(m.league)} · ${labelDate(m.kickoff)}</div><div class="bar"><i style="width:${(m.p*100).toFixed(1)}%"></i></div><div class="details"><div class="detail">Ligaens historik<b>${m.baseN} kampe</b></div><div class="detail">Holddata<b>${m.homeN} / ${m.awayN} kampe</b></div><div class="detail">Røde kort-historik<b>${m.homeRed} / ${m.awayRed} kampe</b></div></div><div class="meta">Tryk for detaljeret analyse →</div></div><div class="score">${(m.p*100).toFixed(1)}%<small>MIN. ÉT RØDT</small></div></article>`).join('');
+ $('results').querySelectorAll('[data-match-index]').forEach(el=>el.addEventListener('click',()=>openMatchDetail(matches[Number(el.dataset.matchIndex)])));
+}
+
 $('scan').addEventListener('click',()=>activeMode==='live'?scanLive():scan());
+['teamSearch','opponentSearch','searchBothWays','searchLiveOnly'].forEach(id=>$(id).addEventListener('input',()=>{
+ if(activeMode==='upcoming'&&window.lastMatches)render(window.lastMatches);
+ else if(activeMode==='live')renderLive(lastLiveMatches);
+}));
+
 $('upcomingTab').addEventListener('click',()=>setMode('upcoming'));
 $('liveTab').addEventListener('click',()=>setMode('live'));
 $('autoLive').addEventListener('change',()=>{if(liveTimer){clearInterval(liveTimer);liveTimer=null;}if(activeMode==='live'&&$('autoLive').checked)liveTimer=setInterval(()=>scanLive(),45000);});
