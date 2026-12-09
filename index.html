@@ -111,8 +111,8 @@ async function mapLimit(items,limit,fn){
  return out;
 }
 function folderList(md){
- const found=[...new Set((md.match(/[A-Z]{3}_\d+_[a-z0-9-]+/g)||[]))];
- return found.length?found:topFolders;
+ const found=[...new Set((md.match(/[A-Z]{3,4}_\d+_[a-z0-9-]+/g)||[]))];
+ return [...new Set([...found,...topFolders])];
 }
 function seasonCode(d){const y=d.getUTCFullYear(),m=d.getUTCMonth()+1;return m>=7?`${String(y).slice(-2)}${String(y+1).slice(-2)}`:`${String(y-1).slice(-2)}${String(y).slice(-2)}`;}
 function parseDate(date,time){
